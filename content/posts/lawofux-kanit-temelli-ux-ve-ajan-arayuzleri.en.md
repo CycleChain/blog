@@ -3,8 +3,8 @@ title: "Closing LLM UX Audit Blind Spots: Open-Sourcing CycleChain/lawofux-skill
 date: 2026-12-04T02:45:00+03:00
 author: "Fatih Mert Doğancan"
 draft: false
-description: "How we built CycleChain/lawofux-skill: combining all 30 Laws of UX with 35+ verified HCI & 2024–2026 arXiv papers, a zero-dependency live DOM UX probe, and copy-paste components across HTML/CSS, shadcn, Dear ImGui C++, and SwiftUI."
-tags: ["ux", "hci", "ai", "agent-skills", "arxiv", "wcag", "open-source", "imgui", "shadcn"]
+description: "How we built CycleChain/lawofux-skill: combining all 30 Laws of UX with 35+ verified HCI & 2024–2026 arXiv papers, a zero-dependency live DOM probe, an OpenCV UI screenshot decomposer, and composable --extend adapters."
+tags: ["ux", "hci", "ai", "agent-skills", "arxiv", "wcag", "opencv", "open-source", "imgui", "shadcn"]
 categories: ["artificial-intelligence"]
 slug: "lawofux-evidence-grounded-ux-and-agentic-ui"
 cover:
@@ -58,7 +58,18 @@ Built around Jon Yablonski's 30 [Laws of UX](https://lawsofux.com/) (without rep
 
 Try it directly against interactive flawed vs. fixed sandboxes on the [live demo page](https://cyclechain.github.io/lawofux-skill/).
 
-## 4. Copy-Paste Cross-Language Examples
+## 4. OpenCV Screenshot Decomposer & Composable `--extend` Adapters (`v1.2.0`)
+
+For native apps and screenshot-only reviews where no DOM is available (Dear ImGui, SwiftUI, desktop/mobile UIs), [`scripts/ui_vision_probe.py`](https://github.com/CycleChain/lawofux-skill/blob/main/scripts/ui_vision_probe.py) decomposes any UI screenshot into four pixel-measured layers using OpenCV:
+
+- **Chrome / Outer Frame:** Top/bottom bars, sidebars, and safe margins.
+- **Bordered Containers:** Card/panel/modal hierarchy with nesting depth, inner padding, and sibling gaps.
+- **Content Blocks:** Text lines, media regions, and compact hit-target candidates (`small-widget-candidate`).
+- **Visual Clutter & Salience:** Whitespace ratio, edge density, salience hotspots, annotated overlay (`annotated.png`), and optional `--crop` exports.
+
+When generating or patching UI, invoke `/lawofux --extend shadcn`, `--extend bootstrap`, `--extend imgui`, or any installed UI skill (`--extend <skill>`). The extension contract (`extensions/`) composes `lawofux`'s HCI/WCAG invariants directly onto your framework's tokens and component primitives.
+
+## 5. Copy-Paste Cross-Language Examples
 
 Audits are most useful when they translate cleanly into idiomatic UI code. The repo includes four standalone, zero-build-setup components:
 
@@ -73,4 +84,4 @@ Audits are most useful when they translate cleanly into idiomatic UI code. The r
 npx skills add CycleChain/lawofux-skill
 ```
 
-The core (`SKILL.md`, `references/hci-research-and-ai-ux.md`, `scripts/`, `examples/`, `evals/`, `docs/`) is authored in English for global contributors while matching the user's prompt language automatically. Verify local changes with `node --test scripts/dom_ux_probe.test.mjs && node scripts/validate_skill.mjs`.
+The core (`SKILL.md`, `references/hci-research-and-ai-ux.md`, `extensions/`, `scripts/`, `examples/`, `evals/`, `docs/`) is authored in English for global contributors while matching the user's prompt language automatically. Verify local changes with `node --test scripts/dom_ux_probe.test.mjs && python3 -m unittest scripts/test_ui_vision_probe.py && node scripts/validate_skill.mjs`.

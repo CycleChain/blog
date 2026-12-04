@@ -3,8 +3,8 @@ title: "LLM'lerin UX Denetim Kör Noktalarını Kapatmak: lawofux Açık Kaynak 
 date: 2026-12-04T02:45:00+03:00
 author: "Fatih Mert Doğancan"
 draft: false
-description: "30 Laws of UX ilkesini 35+ hakemli HCI ve 2024–2026 arXiv makalesiyle, canlı DOM ölçüm sondasıyla ve çok-dilli kopyala-yapıştır bileşenlerle birleştiren açık kaynak CycleChain/lawofux-skill."
-tags: ["ux", "hci", "yapay-zeka", "agent-skills", "arxiv", "wcag", "açık-kaynak", "imgui", "shadcn"]
+description: "30 Laws of UX ilkesini 35+ hakemli HCI ve 2024–2026 arXiv makalesiyle, canlı DOM sondasıyla, OpenCV ekran görüntüsü parçalayıcıyla ve --extend çerçeve eklentileriyle birleştiren açık kaynak CycleChain/lawofux-skill."
+tags: ["ux", "hci", "yapay-zeka", "agent-skills", "arxiv", "wcag", "opencv", "açık-kaynak", "imgui", "shadcn"]
 categories: ["yapay-zeka"]
 slug: "lawofux-kanit-temelli-ux-ve-ajan-arayuzleri"
 cover:
@@ -58,7 +58,18 @@ Skill ile birlikte gelen [`scripts/dom_ux_probe.js`](https://github.com/CycleCha
 
 [Canlı demo sayfasında](https://cyclechain.github.io/lawofux-skill/) bozuk ve düzeltilmiş arayüzler arasında geçip sondayı tarayıcınızda anında çalıştırabilirsiniz.
 
-## 4. Çok-Dilli Kopyala-Yapıştır Bileşenler (HTML, shadcn, Dear ImGui, SwiftUI)
+## 4. Görsel Katman Ayrıştırma (OpenCV) ve `--extend` Eklenti Mimarisi (`v1.2.0`)
+
+DOM erişimi olmayan yerel uygulamalar (Dear ImGui, SwiftUI, masaüstü/mobil ekran görüntüleri) için [`scripts/ui_vision_probe.py`](https://github.com/CycleChain/lawofux-skill/blob/main/scripts/ui_vision_probe.py) eklendi. OpenCV tabanlı sonda tek bir ekran görüntüsünü dört katmana ayırır:
+
+- **Çevre / Chrome:** Üst/alt çubuklar, yan menüler ve güvenli kenar boşlukları.
+- **Sınırlı Kapsayıcılar (Containers):** Kart, modal ve form kutularının yuvalanma derinliği, iç dolgu (`padding`) ve kardeş arası boşluk (`gap`) piksel ölçümleri.
+- **İçerik Blokları:** Metin, medya ve küçük tıklama hedefi adayları (`small-widget-candidate`).
+- **Görsel Karmaşıklık:** Boşluk oranı, kenar yoğunluğu ve belirginlik (salience) sıcak noktaları; ek olarak `--crop` ile kırpılmış parça PNG'leri ve etiketli çıktı (`annotated.png`).
+
+Ayrıca yeni arayüz üretimi veya mevcut kod tabanında düzeltme yaparken `/lawofux --extend shadcn`, `--extend bootstrap`, `--extend imgui` veya herhangi bir kurulu UI skill adı (`--extend <skill>`) verilebilir. Böylece UX/HCI kısıtları birincil bileşen kütüphanesinin token ve yerel kurallarıyla birleşerek çalışır (`extensions/`).
+
+## 5. Çok-Dilli Kopyala-Yapıştır Bileşenler (HTML, shadcn, Dear ImGui, SwiftUI)
 
 Denetim raporunun kod aşamasında somutlaşması için sıfır derleme kurulumlu dört örnek bileşen de depoya eklendi:
 
@@ -73,4 +84,4 @@ Denetim raporunun kod aşamasında somutlaşması için sıfır derleme kuruluml
 npx skills add CycleChain/lawofux-skill
 ```
 
-İngilizce çekirdek (`SKILL.md`, `references/hci-research-and-ai-ux.md`, `scripts/`, `examples/`, `evals/`) ile küresel katkıya açıktır; istem diliniz Türkçe olduğunda ajan çıktıyı otomatik Türkçe üretir. Her PR öncesi `node --test scripts/dom_ux_probe.test.mjs && node scripts/validate_skill.mjs` çalıştırmanız yeterlidir.
+İngilizce çekirdek (`SKILL.md`, `references/hci-research-and-ai-ux.md`, `extensions/`, `scripts/`, `examples/`, `evals/`) ile küresel katkıya açıktır; istem diliniz Türkçe olduğunda ajan çıktıyı otomatik Türkçe üretir. Her PR öncesi `node --test scripts/dom_ux_probe.test.mjs && python3 -m unittest scripts/test_ui_vision_probe.py && node scripts/validate_skill.mjs` çalıştırmanız yeterlidir.
